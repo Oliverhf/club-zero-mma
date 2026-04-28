@@ -87,6 +87,7 @@ export function SiteHeaderSearch() {
       ) : null}
       <div className="min-w-0 flex-1 basis-[8.5rem] sm:basis-[12rem]">
         <input
+          id="site-header-clip-search"
           type="search"
           name="q"
           defaultValue={defaultQ}

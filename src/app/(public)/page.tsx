@@ -152,9 +152,11 @@ export default async function HomePage({
           </div>
         ) : (
           <div className="space-y-8">
-            <div className="space-y-4 sm:space-y-6">
-              <MarketingHero />
-            </div>
+            {requestedPage === 1 ? (
+              <div className="space-y-4 sm:space-y-6">
+                <MarketingHero />
+              </div>
+            ) : null}
             <div className="space-y-6">
               <p className="text-sm tabular-nums text-ink-muted">
                 Showing{" "}
