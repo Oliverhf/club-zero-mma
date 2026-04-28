@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/check-embeds?limit=40",
+      "schedule": "0 6 * * *"
+    }
+  ]
+}

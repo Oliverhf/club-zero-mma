@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+/* Light UI only: `dark:` utilities only apply under a `.dark` ancestor (never set). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Club Zero — brand palette (white · red · black)
+ * ------------------------------------------------
+ * Brand red:  #E11D2E  — primary accent, CTAs, active states
+ * Hover red:  #C41524
+ * Ink:        #0A0A0A  — body text
+ * Canvas:     #FFFFFF  — page background
+ * Elevated:   #FFFFFF  — cards / header (same as canvas on web)
+ * Muted text: #525252
+ * Borders:    #E8E8E8
+ */
+
+:root {
+  --canvas: #ffffff;
+  --canvas-elevated: #ffffff;
+  --ink: #0a0a0a;
+  --ink-muted: #525252;
+  --border: #e8e8e8;
+  --brand: #e11d2e;
+  --brand-hover: #c41524;
+  --brand-subtle: color-mix(in srgb, var(--brand) 12%, var(--canvas-elevated));
+  --brand-ring: color-mix(in srgb, var(--brand) 45%, transparent);
+  --background: var(--canvas);
+  --foreground: var(--ink);
+}
+
+html {
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-canvas: var(--canvas);
+  --color-canvas-elevated: var(--canvas-elevated);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-border: var(--border);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-subtle: var(--brand-subtle);
+  --color-brand-ring: var(--brand-ring);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+@layer base {
+  button:not(:disabled),
+  [type="button"]:not(:disabled),
+  [type="submit"]:not(:disabled),
+  [type="reset"]:not(:disabled) {
+    cursor: pointer;
+  }
+  summary {
+    cursor: pointer;
+  }
+}

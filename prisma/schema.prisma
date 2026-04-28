@@ -1,0 +1,101 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  // Pooled URL for the app (Neon “transaction” / pooler). Migrations use DIRECT_URL.
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Platform {
+  youtube
+  instagram
+}
+
+enum MediaKind {
+  reel
+  post
+  short
+  upload
+}
+
+enum EngagementKind {
+  like
+  click
+  view
+}
+
+enum ContentCategory {
+  boxing
+  wrestling
+  bjj
+  kickboxing
+  muay_thai
+  mma
+  taekwondo
+  karate
+  mobility
+  snc
+}
+
+/** Public feed hides `unavailable`; `pending` is shown until a check marks it otherwise. */
+enum EmbedHealth {
+  pending
+  ok
+  unavailable
+}
+
+model MediaItem {
+  id            String    @id @default(uuid()) @db.Uuid
+  platform      Platform
+  kind          MediaKind
+  category      ContentCategory @default(boxing) @map("category")
+  externalId    String    @map("external_id")
+  canonicalUrl  String?   @map("canonical_url")
+  title         String?
+  thumbnailUrl  String?   @map("thumbnail_url")
+  publishedAt   DateTime? @map("published_at") @db.Timestamptz(6)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  sortOrder     Int       @default(0) @map("sort_order")
+  isPublished   Boolean   @default(true) @map("is_published")
+  embedHealth   EmbedHealth @default(pending) @map("embed_health")
+  embedCheckedAt DateTime? @map("embed_checked_at") @db.Timestamptz(6)
+  /** If true, show on the public feed even when `embedHealth` is `unavailable` (false-positive recovery). */
+  forceShowOnFeed Boolean @default(false) @map("force_show_on_feed")
+  /** Denormalized like count for sorting; kept in sync when likes change. */
+  likeCount     Int       @default(0) @map("like_count")
+
+  engagements Engagement[]
+
+  @@unique([platform, externalId], map: "media_items_platform_external_id_idx")
+  @@map("media_items")
+}
+
+model Engagement {
+  id          String         @id @default(uuid()) @db.Uuid
+  mediaItemId String         @map("media_item_id") @db.Uuid
+  kind        EngagementKind
+  visitorKey  String         @map("visitor_key")
+  createdAt   DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  mediaItem MediaItem @relation(fields: [mediaItemId], references: [id], onDelete: Cascade)
+
+  @@map("engagements")
+}
+
+/** Synced via Stripe Billing webhooks (memberships). Used for reconciliation and optional future gated features. */
+model Subscriber {
+  id                   String    @id @default(uuid()) @db.Uuid
+  email                String    @unique
+  stripeCustomerId     String    @unique @map("stripe_customer_id")
+  stripeSubscriptionId String?   @unique @map("stripe_subscription_id")
+  status               String    @default("inactive")
+  currentPeriodEnd     DateTime? @map("current_period_end") @db.Timestamptz(6)
+  createdAt            DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt            DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("subscribers")
+}
